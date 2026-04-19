@@ -1,0 +1,64 @@
+plugins {
+    id 'java'
+}
+
+group = 'ro.emag'
+version = '1.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Selenium
+    testImplementation 'org.seleniumhq.selenium:selenium-java:4.20.0'
+
+    // WebDriverManager - descarca automat ChromeDriver, fara configurare manuala
+    testImplementation 'io.github.bonigarcia:webdrivermanager:5.8.0'
+
+    // Cucumber
+    testImplementation 'io.cucumber:cucumber-java:7.17.0'
+    testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.17.0'
+
+    // JUnit 5
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.2'
+    testImplementation 'org.junit.platform:junit-platform-suite:1.10.2'
+    testRuntimeOnly  'org.junit.jupiter:junit-jupiter-engine:5.10.2'
+    testRuntimeOnly  'org.junit.platform:junit-platform-launcher:1.10.2'
+
+    // Logging (optional, reduce noise)
+    testImplementation 'org.slf4j:slf4j-simple:2.0.13'
+}
+
+test {
+    useJUnitPlatform()
+
+    testLogging {
+        events "passed", "skipped", "failed"
+        showStandardStreams = true
+    }
+
+    // Cucumber reports
+    systemProperty 'cucumber.plugin',
+        'pretty, html:build/reports/cucumber/report.html, json:build/reports/cucumber/report.json'
+    systemProperty 'cucumber.publish.quiet', 'true'
+
+    // Calea catre Chrome (optional - daca nu e gasit automat)
+    // Folosire:
+    //   PowerShell: .\gradlew.bat test "-Dchrome.binary=C:\Program Files\Google\Chrome\Application\chrome.exe"
+    //   CMD:        gradlew.bat test -Dchrome.binary="C:\Program Files\Google\Chrome\Application\chrome.exe"
+    if (project.hasProperty('chrome.binary')) {
+        systemProperty 'chrome.binary', project.property('chrome.binary')
+    }
+
+    // Filtru tag Cucumber (optional)
+    // Exemplu: .\gradlew.bat test "-Dcucumber.filter.tags=@TC-F03"
+    if (project.hasProperty('cucumber.filter.tags')) {
+        systemProperty 'cucumber.filter.tags', project.property('cucumber.filter.tags')
+    }
+}
